@@ -4,7 +4,6 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Sistema de Gestão | Caixa da Loja</title>
 
     <link rel="stylesheet" href="style.css">
@@ -22,11 +21,22 @@
     <aside class="sidebar">
 
         <div class="brand">
-            <div class="brand-icon">C.</div>
+            <div class="brand-icon">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="4" y="2" width="16" height="20" rx="4"
+                        stroke="currentColor" stroke-width="1.7"/>
+                    <rect x="7" y="5" width="10" height="4" rx="1.2"
+                        fill="currentColor" opacity="0.2"
+                        stroke="currentColor" stroke-width="1.4"/>
+                    <path d="M8 13H10M14 13H16M8 17H10M14 17H16"
+                        stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round"/>
+                </svg>
+            </div>
 
-            <div>
+            <div class="brand-text">
                 <h2>CAIXA<span>DA LOJA</span></h2>
-                <small>SISTEMA DE GESTÃO</small>
+                <small>GESTÃO INTELIGENTE</small>
             </div>
         </div>
 
@@ -70,7 +80,6 @@
         </nav>
 
         <div class="sidebar-bottom">
-
             <div class="system-status">
                 <span class="status-dot"></span>
                 SISTEMA OPERACIONAL
@@ -78,13 +87,11 @@
 
             <div class="profile">
                 <div class="profile-icon">M</div>
-
                 <div>
                     <strong>Administrador</strong>
                     <small>Gerenciamento</small>
                 </div>
             </div>
-
         </div>
 
     </aside>
@@ -92,7 +99,6 @@
     <main class="main">
 
         <header class="topbar">
-
             <div>
                 <span class="eyebrow">PAINEL DE CONTROLE / 001</span>
                 <p id="data-atual">Carregando data...</p>
@@ -104,7 +110,6 @@
                     ONLINE
                 </span>
             </div>
-
         </header>
 
         <!-- DASHBOARD -->
@@ -112,7 +117,6 @@
         <section class="page ativa" id="dashboard">
 
             <div class="page-heading">
-
                 <div>
                     <span class="eyebrow">RESUMO OPERACIONAL</span>
                     <h1>Visão geral<span class="orange">.</span></h1>
@@ -122,10 +126,7 @@
                 <button class="button-primary" id="abrir-venda">
                     + Nova venda
                 </button>
-
             </div>
-
-            <!-- INDICADORES -->
 
             <div class="stats-grid">
 
@@ -155,38 +156,28 @@
 
             </div>
 
-            <!-- GRÁFICOS -->
-
             <div class="dashboard-charts">
 
                 <section class="panel chart-panel">
-
                     <div class="panel-heading">
-
                         <div>
                             <span class="eyebrow">DESEMPENHO</span>
                             <h2>Faturamento</h2>
                         </div>
-
                         <span class="chart-period">Últimos 7 dias</span>
-
                     </div>
 
                     <div class="chart-container">
                         <canvas id="grafico-faturamento"></canvas>
                     </div>
-
                 </section>
 
                 <section class="panel chart-panel">
-
                     <div class="panel-heading">
-
                         <div>
                             <span class="eyebrow">INVENTÁRIO</span>
                             <h2>Situação do estoque</h2>
                         </div>
-
                     </div>
 
                     <div class="chart-container doughnut-container">
@@ -194,42 +185,27 @@
                     </div>
 
                     <div class="chart-legend">
-                        <span>
-                            <i class="legend-normal"></i>
-                            Estoque normal
-                        </span>
-
-                        <span>
-                            <i class="legend-baixo"></i>
-                            Estoque baixo
-                        </span>
+                        <span><i class="legend-normal"></i> Estoque normal</span>
+                        <span><i class="legend-baixo"></i> Estoque baixo</span>
                     </div>
-
                 </section>
 
             </div>
 
-            <!-- VENDAS RECENTES E ATALHOS -->
-
             <div class="content-grid">
 
                 <section class="panel">
-
                     <div class="panel-heading">
-
                         <div>
                             <span class="eyebrow">MOVIMENTAÇÃO</span>
                             <h2>Vendas recentes</h2>
                         </div>
-
                         <button class="text-button" data-go="vendas">
                             Ver todas →
                         </button>
-
                     </div>
 
                     <div class="table-wrapper">
-
                         <table>
                             <thead>
                                 <tr>
@@ -238,7 +214,6 @@
                                     <th>TOTAL</th>
                                 </tr>
                             </thead>
-
                             <tbody id="tabela-recentes">
                                 <tr>
                                     <td colspan="3" class="empty">
@@ -247,49 +222,97 @@
                                 </tr>
                             </tbody>
                         </table>
-
                     </div>
-
                 </section>
 
-                <section class="panel quick-panel">
+               
+<section class="panel quick-panel">
 
-                    <span class="eyebrow">ATALHOS</span>
-                    <h2>Acesso rápido</h2>
+    <div class="quick-heading">
+        <div>
+            <span class="eyebrow">ATALHOS</span>
+            <h2>Acesso rápido</h2>
+        </div>
 
-                    <button class="quick-action" data-go="produtos">
-                        <span>＋</span>
+        <span class="quick-heading-icon">↗</span>
+    </div>
 
-                        <div>
-                            <strong>Cadastrar produto</strong>
-                            <small>Adicionar item ao catálogo</small>
-                        </div>
+    <div class="quick-actions">
 
-                        <b>→</b>
-                    </button>
+        <button class="quick-action" data-go="produtos">
+            <span class="quick-icon">
+                <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M12 5v14M5 12h14"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"/>
+                </svg>
+            </span>
 
-                    <button class="quick-action" data-go="estoque">
-                        <span>▤</span>
+            <span class="quick-info">
+                <strong>Cadastrar produto</strong>
+                
+            </span>
 
-                        <div>
-                            <strong>Consultar estoque</strong>
-                            <small>Ver quantidades disponíveis</small>
-                        </div>
+            <span class="quick-arrow">→</span>
+        </button>
 
-                        <b>→</b>
-                    </button>
+        <button class="quick-action" data-go="estoque">
+            <span class="quick-icon">
+                <svg viewBox="0 0 24 24" fill="none">
+                    <path d="m3 7 9-4 9 4-9 4-9-4Z"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linejoin="round"/>
+                    <path d="M3 7v10l9 4 9-4V7M12 11v10"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linejoin="round"/>
+                </svg>
+            </span>
+
+            <span class="quick-info">
+                <strong>Consultar estoque</strong>
+               
+            </span>
+
+            <span class="quick-arrow">→</span>
+        </button>
+
+        <button class="quick-action" data-go="vendas">
+            <span class="quick-icon">
+                <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M5 3h14v18l-3-2-4 2-4-2-3 2V3Z"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linejoin="round"/>
+                    <path d="M9 8h6M9 12h6M9 16h3"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linecap="round"/>
+                </svg>
+            </span>
+
+            <span class="quick-info">
+                <strong>Histórico de vendas</strong>
+            </span>
+
+            <span class="quick-arrow">→</span>
+        </button>
+
+    </div>
+
+</section>
+
 
                     <button class="quick-action" data-go="vendas">
                         <span>▣</span>
-
                         <div>
                             <strong>Histórico de vendas</strong>
                             <small>Consultar movimentações</small>
                         </div>
-
                         <b>→</b>
                     </button>
-
                 </section>
 
             </div>
@@ -301,7 +324,6 @@
         <section class="page" id="produtos">
 
             <div class="page-heading">
-
                 <div>
                     <span class="eyebrow">CATÁLOGO / 002</span>
                     <h1>Produtos<span class="orange">.</span></h1>
@@ -311,18 +333,15 @@
                 <button class="button-primary" id="abrir-produto">
                     + Novo produto
                 </button>
-
             </div>
 
             <section class="panel">
-
                 <div class="panel-heading">
                     <h2>Catálogo de produtos</h2>
                     <span class="counter" id="contador-produtos">0 ITENS</span>
                 </div>
 
                 <div class="table-wrapper">
-
                     <table>
                         <thead>
                             <tr>
@@ -332,12 +351,9 @@
                                 <th>SITUAÇÃO</th>
                             </tr>
                         </thead>
-
                         <tbody id="tabela-produtos"></tbody>
                     </table>
-
                 </div>
-
             </section>
 
         </section>
@@ -347,7 +363,6 @@
         <section class="page" id="vendas">
 
             <div class="page-heading">
-
                 <div>
                     <span class="eyebrow">TRANSAÇÕES / 003</span>
                     <h1>Vendas<span class="orange">.</span></h1>
@@ -357,18 +372,15 @@
                 <button class="button-primary" id="abrir-venda-2">
                     + Nova venda
                 </button>
-
             </div>
 
             <section class="panel">
-
                 <div class="panel-heading">
                     <h2>Histórico completo</h2>
                     <span class="counter" id="contador-vendas">0 VENDAS</span>
                 </div>
 
                 <div class="table-wrapper">
-
                     <table>
                         <thead>
                             <tr>
@@ -378,12 +390,9 @@
                                 <th>TOTAL</th>
                             </tr>
                         </thead>
-
                         <tbody id="tabela-vendas"></tbody>
                     </table>
-
                 </div>
-
             </section>
 
         </section>
@@ -393,23 +402,19 @@
         <section class="page" id="estoque">
 
             <div class="page-heading">
-
                 <div>
                     <span class="eyebrow">CONTROLE / 004</span>
                     <h1>Estoque<span class="orange">.</span></h1>
                     <p>Acompanhe a disponibilidade dos produtos.</p>
                 </div>
-
             </div>
 
             <section class="panel">
-
                 <div class="panel-heading">
                     <h2>Posição do estoque</h2>
                 </div>
 
                 <div class="table-wrapper">
-
                     <table>
                         <thead>
                             <tr>
@@ -418,12 +423,9 @@
                                 <th>SITUAÇÃO</th>
                             </tr>
                         </thead>
-
                         <tbody id="tabela-estoque"></tbody>
                     </table>
-
                 </div>
-
             </section>
 
         </section>
@@ -440,22 +442,17 @@
 <!-- MODAL DE PRODUTO -->
 
 <div class="modal" id="modal-produto">
-
     <div class="modal-box">
 
         <div class="modal-heading">
-
             <div>
                 <span class="eyebrow">CATÁLOGO</span>
                 <h2>Novo produto</h2>
             </div>
-
             <button class="close-modal" data-close="modal-produto">×</button>
-
         </div>
 
         <form id="form-produto">
-
             <label for="nome-cadastro">Nome do produto</label>
             <input id="nome-cadastro" type="text" placeholder="Ex: Arroz 5kg" required>
 
@@ -468,48 +465,33 @@
             <button class="button-primary full-button" type="submit">
                 Cadastrar produto
             </button>
-
         </form>
 
     </div>
-
 </div>
 
 <!-- MODAL DE VENDA -->
 
 <div class="modal" id="modal-venda">
-
     <div class="modal-box">
 
         <div class="modal-heading">
-
             <div>
                 <span class="eyebrow">TRANSAÇÃO</span>
                 <h2>Registrar venda</h2>
             </div>
-
             <button class="close-modal" data-close="modal-venda">×</button>
-
         </div>
 
         <form id="form-venda">
 
             <label for="produto-venda">Produto</label>
-
             <select id="produto-venda" required>
                 <option value="">Selecione um produto</option>
             </select>
 
             <label for="quantidade-venda">Quantidade</label>
-
-            <input
-                id="quantidade-venda"
-                type="number"
-                min="1"
-                step="1"
-                value="1"
-                required
-            >
+            <input id="quantidade-venda" type="number" min="1" step="1" value="1" required>
 
             <div class="sale-total">
                 <span>TOTAL DA VENDA</span>
@@ -523,15 +505,9 @@
         </form>
 
     </div>
-
 </div>
 
-<!-- BIBLIOTECA DOS GRÁFICOS -->
-
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-<!-- JAVASCRIPT DO PROJETO -->
-
 <script src="script.js"></script>
 
 </body>
