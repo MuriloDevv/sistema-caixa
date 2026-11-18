@@ -1,13 +1,33 @@
+
+from flask import Flask, Blueprint, jsonify, request, send_from_directory
 import flask
-from flask import Flask, Blueprint, jsonify, request
+import os
 
 app = Flask(__name__)
 
-status_bp = Blueprint('status', __name__)
+produtos = []
 
+# Caminho da pasta do frontend
+FRONTEND = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), '..', 'front-ending')
+)
+
+
+# PÁGINA INICIAL
 @app.route('/')
 def home():
-    return "bem vindo a pagina inicial"
+    return send_from_directory(FRONTEND, 'index.html')
+
+
+# ARQUIVOS DO FRONTEND (CSS, JS)
+@app.route('/<path:arquivo>')
+def arquivos_frontend(arquivo):
+    return send_from_directory(FRONTEND, arquivo)
+
+
+# STATUS DO SISTEMA
+status_bp = Blueprint('status', __name__)
+
 
 @status_bp.route('/status', methods=['GET'])
 def status() -> flask.Response:
@@ -17,12 +37,70 @@ def status() -> flask.Response:
         "versão": "1.0.0"
     })
 
+
 app.register_blueprint(status_bp)
 
 
+# LISTAR PRODUTOS
+@app.route('/produtos', methods=['GET'])
+def listar_produtos():
+    return jsonify(produtos)
+
+
+# CADASTRAR PRODUTO
+@app.route('/produtos', methods=['POST'])
+def cadastrar_produto():
+    produto = request.get_json(silent=True)
+
+    if not isinstance(produto, dict):
+        return jsonify({"erro": "JSON inválido ou não enviado"}), 400
+
+    nome = produto.get('nome')
+    preco = produto.get('preco')
+    estoque = produto.get('estoque')
+
+    if not isinstance(nome, str) or not nome.strip():
+        return jsonify({"erro": "Nome inválido"}), 400
+
+    if (
+        isinstance(preco, bool) or
+        not isinstance(preco, (int, float)) or
+        preco <= 0
+    ):
+        return jsonify({"erro": "Preço inválido"}), 400
+
+    if (
+        isinstance(estoque, bool) or
+        not isinstance(estoque, int) or
+        estoque < 0
+    ):
+        return jsonify({"erro": "Estoque inválido"}), 400
+
+    nome = nome.strip()
+
+    for item in produtos:
+        if item['nome'].lower() == nome.lower():
+            return jsonify({"erro": "Produto já cadastrado"}), 400
+
+    novo_produto = {
+        "id": max((item["id"] for item in produtos), default=0) + 1,
+        "nome": nome,
+        "preco": preco,
+        "estoque": estoque
+    }
+
+    produtos.append(novo_produto)
+
+    return jsonify({
+        "mensagem": "Produto cadastrado com sucesso",
+        "produto": novo_produto
+    }), 201
+
+
+# CALCULAR PRODUTO COM DESCONTO
 @app.route('/produto', methods=['POST'])
 def criar_produto():
-    produto = request.get_json()
+    produto = request.get_json(silent=True)
 
     if not isinstance(produto, dict):
         return jsonify({"erro": "JSON inválido ou não enviado"}), 400
