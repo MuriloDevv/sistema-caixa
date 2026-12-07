@@ -385,9 +385,6 @@ function atualizarSistema() {
     const baixoEstoque = produtos.filter(produto => produto.estoque <= 5).length;
     document.getElementById('estoque-baixo').textContent = baixoEstoque;
 
-    document.getElementById('contador-produtos').textContent =
-        `${produtos.length} ITENS`;
-
     document.getElementById('contador-vendas').textContent =
         `${vendas.length} VENDAS`;
 
@@ -399,17 +396,62 @@ function atualizarSistema() {
     atualizarGraficos();
 }
 
-// TABELA DE PRODUTOS
+// TABELA DE PRODUTOS COM BUSCA E FILTROS
 function atualizarTabelaProdutos() {
     const tabela = document.getElementById('tabela-produtos');
+
+    const busca = document.getElementById('buscar-produto').value
+        .trim()
+        .toLowerCase();
+
+    const filtroEstoque = document.getElementById('filtro-estoque').value;
+    const ordenacao = document.getElementById('ordenar-preco').value;
+
+    // Criar uma cópia dos produtos
+    let produtosFiltrados = [...produtos];
+
+    // PESQUISAR POR NOME
+    if (busca) {
+        produtosFiltrados = produtosFiltrados.filter(produto =>
+            produto.nome.toLowerCase().includes(busca)
+        );
+    }
+
+    // FILTRAR ESTOQUE BAIXO
+    if (filtroEstoque === 'baixo') {
+        produtosFiltrados = produtosFiltrados.filter(produto =>
+            produto.estoque <= 5
+        );
+    }
+
+    // ORDENAR POR PREÇO
+    if (ordenacao === 'menor') {
+        produtosFiltrados.sort((a, b) => a.preco - b.preco);
+    }
+
+    if (ordenacao === 'maior') {
+        produtosFiltrados.sort((a, b) => b.preco - a.preco);
+    }
+
+    // ATUALIZAR CONTADOR
+    document.getElementById('contador-produtos').textContent =
+        `${produtosFiltrados.length} DE ${produtos.length} ITENS`;
+
     tabela.innerHTML = '';
 
-    if (produtos.length === 0) {
-        tabela.innerHTML = '<tr><td colspan="4" class="empty">Nenhum produto cadastrado.</td></tr>';
+    if (produtosFiltrados.length === 0) {
+        tabela.innerHTML = `
+            <tr>
+                <td colspan="4" class="empty">
+                    Nenhum produto encontrado.
+                </td>
+            </tr>
+        `;
         return;
     }
 
-    produtos.forEach(produto => {
+    // EXIBIR PRODUTOS
+    produtosFiltrados.forEach(produto => {
         const situacao = produto.estoque <= 5
             ? '<span class="stock-tag baixo">Estoque baixo</span>'
             : '<span class="stock-tag">Disponível</span>';
@@ -424,6 +466,19 @@ function atualizarTabelaProdutos() {
         `;
     });
 }
+
+// EVENTOS DE BUSCA E FILTROS
+document.getElementById('buscar-produto').addEventListener('input', () => {
+    atualizarTabelaProdutos();
+});
+
+document.getElementById('filtro-estoque').addEventListener('change', () => {
+    atualizarTabelaProdutos();
+});
+
+document.getElementById('ordenar-preco').addEventListener('change', () => {
+    atualizarTabelaProdutos();
+});
 
 // TABELA DE ESTOQUE
 function atualizarTabelaEstoque() {

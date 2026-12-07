@@ -225,94 +225,80 @@
                     </div>
                 </section>
 
-               
-<section class="panel quick-panel">
+                <section class="panel quick-panel">
 
-    <div class="quick-heading">
-        <div>
-            <span class="eyebrow">ATALHOS</span>
-            <h2>Acesso rápido</h2>
-        </div>
-
-        <span class="quick-heading-icon">↗</span>
-    </div>
-
-    <div class="quick-actions">
-
-        <button class="quick-action" data-go="produtos">
-            <span class="quick-icon">
-                <svg viewBox="0 0 24 24" fill="none">
-                    <path d="M12 5v14M5 12h14"
-                        stroke="currentColor"
-                        stroke-width="1.8"
-                        stroke-linecap="round"/>
-                </svg>
-            </span>
-
-            <span class="quick-info">
-                <strong>Cadastrar produto</strong>
-                
-            </span>
-
-            <span class="quick-arrow">→</span>
-        </button>
-
-        <button class="quick-action" data-go="estoque">
-            <span class="quick-icon">
-                <svg viewBox="0 0 24 24" fill="none">
-                    <path d="m3 7 9-4 9 4-9 4-9-4Z"
-                        stroke="currentColor"
-                        stroke-width="1.7"
-                        stroke-linejoin="round"/>
-                    <path d="M3 7v10l9 4 9-4V7M12 11v10"
-                        stroke="currentColor"
-                        stroke-width="1.7"
-                        stroke-linejoin="round"/>
-                </svg>
-            </span>
-
-            <span class="quick-info">
-                <strong>Consultar estoque</strong>
-               
-            </span>
-
-            <span class="quick-arrow">→</span>
-        </button>
-
-        <button class="quick-action" data-go="vendas">
-            <span class="quick-icon">
-                <svg viewBox="0 0 24 24" fill="none">
-                    <path d="M5 3h14v18l-3-2-4 2-4-2-3 2V3Z"
-                        stroke="currentColor"
-                        stroke-width="1.7"
-                        stroke-linejoin="round"/>
-                    <path d="M9 8h6M9 12h6M9 16h3"
-                        stroke="currentColor"
-                        stroke-width="1.7"
-                        stroke-linecap="round"/>
-                </svg>
-            </span>
-
-            <span class="quick-info">
-                <strong>Histórico de vendas</strong>
-            </span>
-
-            <span class="quick-arrow">→</span>
-        </button>
-
-    </div>
-
-</section>
-
-
-                    <button class="quick-action" data-go="vendas">
-                        <span>▣</span>
+                    <div class="quick-heading">
                         <div>
-                            <strong>Histórico de vendas</strong>
-                            <small>Consultar movimentações</small>
+                            <span class="eyebrow">ATALHOS</span>
+                            <h2>Acesso rápido</h2>
                         </div>
-                        <b>→</b>
-                    </button>
+
+                        <span class="quick-heading-icon">↗</span>
+                    </div>
+
+                    <div class="quick-actions">
+
+                        <button class="quick-action" data-go="produtos">
+                            <span class="quick-icon">
+                                <svg viewBox="0 0 24 24" fill="none">
+                                    <path d="M12 5v14M5 12h14"
+                                        stroke="currentColor"
+                                        stroke-width="1.8"
+                                        stroke-linecap="round"/>
+                                </svg>
+                            </span>
+
+                            <span class="quick-info">
+                                <strong>Cadastrar produto</strong>
+                            </span>
+
+                            <span class="quick-arrow">→</span>
+                        </button>
+
+                        <button class="quick-action" data-go="estoque">
+                            <span class="quick-icon">
+                                <svg viewBox="0 0 24 24" fill="none">
+                                    <path d="m3 7 9-4 9 4-9 4-9-4Z"
+                                        stroke="currentColor"
+                                        stroke-width="1.7"
+                                        stroke-linejoin="round"/>
+                                    <path d="M3 7v10l9 4 9-4V7M12 11v10"
+                                        stroke="currentColor"
+                                        stroke-width="1.7"
+                                        stroke-linejoin="round"/>
+                                </svg>
+                            </span>
+
+                            <span class="quick-info">
+                                <strong>Consultar estoque</strong>
+                            </span>
+
+                            <span class="quick-arrow">→</span>
+                        </button>
+
+                        <button class="quick-action" data-go="vendas">
+                            <span class="quick-icon">
+                                <svg viewBox="0 0 24 24" fill="none">
+                                    <path d="M5 3h14v18l-3-2-4 2-4-2-3 2V3Z"
+                                        stroke="currentColor"
+                                        stroke-width="1.7"
+                                        stroke-linejoin="round"/>
+                                    <path d="M9 8h6M9 12h6M9 16h3"
+                                        stroke="currentColor"
+                                        stroke-width="1.7"
+                                        stroke-linecap="round"/>
+                                </svg>
+                            </span>
+
+                            <span class="quick-info">
+                                <strong>Histórico de vendas</strong>
+                            </span>
+
+                            <span class="quick-arrow">→</span>
+                        </button>
+
+                    </div>
+
                 </section>
 
             </div>
@@ -339,6 +325,42 @@
                 <div class="panel-heading">
                     <h2>Catálogo de produtos</h2>
                     <span class="counter" id="contador-produtos">0 ITENS</span>
+                </div>
+
+                <!-- BUSCA E FILTROS -->
+
+                <div class="product-tools">
+
+                    <div class="product-search">
+                        <label for="buscar-produto">Pesquisar produto</label>
+                        <input
+                            type="search"
+                            id="buscar-produto"
+                            placeholder="Digite o nome do produto..."
+                        >
+                    </div>
+
+                    <div class="product-filters">
+
+                        <div>
+                            <label for="filtro-estoque">Situação do estoque</label>
+                            <select id="filtro-estoque">
+                                <option value="todos">Todos os produtos</option>
+                                <option value="baixo">Estoque baixo</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="ordenar-preco">Ordenar por preço</label>
+                            <select id="ordenar-preco">
+                                <option value="padrao">Padrão</option>
+                                <option value="menor">Menor preço</option>
+                                <option value="maior">Maior preço</option>
+                            </select>
+                        </div>
+
+                    </div>
+
                 </div>
 
                 <div class="table-wrapper">

@@ -2,12 +2,29 @@
 from flask import Flask, Blueprint, jsonify, request, send_from_directory
 import flask
 import os
+from datetime import datetime
 
 app = Flask(__name__)
 
 produtos = []
+movimentacoes = []
 
-# Caminho da pasta do frontend
+
+# REGISTRAR MOVIMENTAÇÃO
+def registrar_movimentacao(produto, tipo, quantidade):
+    movimentacao = {
+        'id': len(movimentacoes) + 1,
+        'produto_id': produto['id'],
+        'nome': produto['nome'],
+        'tipo': tipo,
+        'quantidade': quantidade,
+        'data': datetime.now().strftime('%d/%m/%Y %H:%M')
+    }
+
+    movimentacoes.append(movimentacao)
+
+
+# CAMINHO DA PASTA DO FRONTEND
 FRONTEND = os.path.abspath(
     os.path.join(os.path.dirname(__file__), '..', 'front-ending')
 )
@@ -91,15 +108,62 @@ def cadastrar_produto():
 
     produtos.append(novo_produto)
 
+    if estoque > 0:
+        registrar_movimentacao(novo_produto, "entrada", estoque)
+
     return jsonify({
         "mensagem": "Produto cadastrado com sucesso",
         "produto": novo_produto
     }), 201
 
 
+# LISTAR MOVIMENTAÇÕES
+@app.route('/movimentacoes', methods=['GET'])
+def listar_movimentacoes():
+    return jsonify(movimentacoes)
+
+
+# REGISTRAR SAÍDA DE ESTOQUE
+@app.route('/produtos/<int:produto_id>/saida', methods=['POST'])
+def registrar_saida(produto_id):
+    produto = next(
+        (p for p in produtos if p['id'] == produto_id),
+        None
+    )
+
+    if not produto:
+        return jsonify({"erro": "Produto não encontrado"}), 404
+
+    dados = request.get_json(silent=True)
+
+    if not isinstance(dados, dict):
+        return jsonify({"erro": "Dados inválidos"}), 400
+
+    quantidade = dados.get('quantidade')
+
+    if (
+        isinstance(quantidade, bool) or
+        not isinstance(quantidade, int) or
+        quantidade <= 0
+    ):
+        return jsonify({"erro": "Quantidade inválida"}), 400
+
+    if produto['estoque'] < quantidade:
+        return jsonify({"erro": "Estoque insuficiente"}), 400
+
+    produto['estoque'] -= quantidade
+
+    registrar_movimentacao(produto, "saida", quantidade)
+
+    return jsonify({
+        "mensagem": "Saída registrada com sucesso",
+        "produto": produto
+    }), 200
+
+
 # CALCULAR PRODUTO COM DESCONTO
 @app.route('/produto', methods=['POST'])
-def criar_produto():
+def calcular_produto():
     produto = request.get_json(silent=True)
 
     if not isinstance(produto, dict):
@@ -132,7 +196,7 @@ def criar_produto():
         "preco_final": preco_final,
         "total": total,
         "desconto_total": desconto_total
-    })
+    }), 200
 
 
 if __name__ == '__main__':
