@@ -11,3 +11,5 @@ venv/
 
 # Arquivos locais e senhas
 .env
+
+estoque.json
