@@ -133,6 +133,57 @@ def cadastrar_produto():
     }), 201
 
 
+
+@app.route('/produtos/<int:produto_id>', methods=['PUT'])
+def atualizar_produto(produto_id):
+    dados = request.get_json(silent=True)
+
+    if not isinstance(dados, dict):
+        return jsonify({"erro": "JSON inválido"}), 400
+
+    produto = next(
+        (p for p in produtos if p["id"] == produto_id),
+        None
+    )
+
+    if produto is None:
+        return jsonify({"erro": "Produto não encontrado"}), 404
+
+    nome = dados.get("nome")
+    preco = dados.get("preco")
+
+    if not isinstance(nome, str) or not nome.strip():
+        return jsonify({"erro": "Nome inválido"}), 400
+
+    if (
+        isinstance(preco, bool) or
+        not isinstance(preco, (int, float)) or
+        not math.isfinite(preco) or
+        preco <= 0
+    ):
+        return jsonify({"erro": "Preço inválido"}), 400
+
+    nome = nome.strip()
+
+    duplicado = any(
+        p["id"] != produto_id and
+        p["nome"].lower() == nome.lower()
+        for p in produtos
+    )
+
+    if duplicado:
+        return jsonify({"erro": "Já existe um produto com esse nome"}), 400
+
+    produto["nome"] = nome
+    produto["preco"] = preco
+
+    salvar_dados()
+
+    return jsonify({
+        "mensagem": "Produto atualizado com sucesso",
+        "produto": produto
+    }), 200
+
 @app.route('/produtos/<int:produto_id>', methods=['DELETE'])
 def excluir_produto(produto_id):
     produto = next((p for p in produtos if p["id"] == produto_id), None)
