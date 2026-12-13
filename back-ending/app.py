@@ -1,5 +1,5 @@
 
-from flask import Flask, Blueprint, jsonify, request, send_from_directory
+from flask import Flask, jsonify, request, send_from_directory
 from datetime import datetime
 import os
 import json
@@ -11,6 +11,8 @@ BASE = os.path.dirname(os.path.abspath(__file__))
 FRONTEND = os.path.abspath(os.path.join(BASE, '..', 'front-ending'))
 ARQUIVO = os.path.join(BASE, 'estoque.json')
 
+MODO_DEMO = os.environ.get("VERCEL") == "1"
+
 
 def carregar_dados():
     if not os.path.exists(ARQUIVO):
@@ -19,15 +21,20 @@ def carregar_dados():
     try:
         with open(ARQUIVO, 'r', encoding='utf-8') as arquivo:
             dados = json.load(arquivo)
-            return {
-                "produtos": dados.get("produtos", []),
-                "movimentacoes": dados.get("movimentacoes", [])
-            }
+
+        return {
+            "produtos": dados.get("produtos", []),
+            "movimentacoes": dados.get("movimentacoes", [])
+        }
+
     except (json.JSONDecodeError, OSError):
         return {"produtos": [], "movimentacoes": []}
 
 
 def salvar_dados():
+    if MODO_DEMO:
+        return
+
     temporario = ARQUIVO + '.tmp'
 
     with open(temporario, 'w', encoding='utf-8') as arquivo:
@@ -42,6 +49,15 @@ def salvar_dados():
 dados = carregar_dados()
 produtos = dados["produtos"]
 movimentacoes = dados["movimentacoes"]
+
+
+def verificar_modo_demo():
+    if MODO_DEMO:
+        return jsonify({
+            "erro": "Operação desativada na versão de demonstração."
+        }), 403
+
+    return None
 
 
 def registrar_movimentacao(produto, tipo, quantidade):
@@ -67,7 +83,11 @@ def arquivos_frontend(arquivo):
 
 @app.route('/status')
 def status():
-    return jsonify({"status": "ok", "sistema": "online"})
+    return jsonify({
+        "status": "ok",
+        "sistema": "online",
+        "modo": "demonstracao" if MODO_DEMO else "local"
+    })
 
 
 @app.route('/produtos', methods=['GET'])
@@ -85,11 +105,16 @@ def buscar_produtos():
     encontrados = [
         p for p in produtos if termo in p["nome"].lower()
     ]
+
     return jsonify(encontrados)
 
 
 @app.route('/produtos', methods=['POST'])
 def cadastrar_produto():
+    bloqueio = verificar_modo_demo()
+    if bloqueio:
+        return bloqueio
+
     dados = request.get_json(silent=True)
 
     if not isinstance(dados, dict):
@@ -102,10 +127,19 @@ def cadastrar_produto():
     if not isinstance(nome, str) or not nome.strip():
         return jsonify({"erro": "Nome inválido"}), 400
 
-    if isinstance(preco, bool) or not isinstance(preco, (int, float)) or not math.isfinite(preco) or preco <= 0:
+    if (
+        isinstance(preco, bool) or
+        not isinstance(preco, (int, float)) or
+        not math.isfinite(preco) or
+        preco <= 0
+    ):
         return jsonify({"erro": "Preço inválido"}), 400
 
-    if isinstance(estoque, bool) or not isinstance(estoque, int) or estoque < 0:
+    if (
+        isinstance(estoque, bool) or
+        not isinstance(estoque, int) or
+        estoque < 0
+    ):
         return jsonify({"erro": "Estoque inválido"}), 400
 
     nome = nome.strip()
@@ -133,9 +167,12 @@ def cadastrar_produto():
     }), 201
 
 
-
 @app.route('/produtos/<int:produto_id>', methods=['PUT'])
 def atualizar_produto(produto_id):
+    bloqueio = verificar_modo_demo()
+    if bloqueio:
+        return bloqueio
+
     dados = request.get_json(silent=True)
 
     if not isinstance(dados, dict):
@@ -172,7 +209,9 @@ def atualizar_produto(produto_id):
     )
 
     if duplicado:
-        return jsonify({"erro": "Já existe um produto com esse nome"}), 400
+        return jsonify({
+            "erro": "Já existe um produto com esse nome"
+        }), 400
 
     produto["nome"] = nome
     produto["preco"] = preco
@@ -184,9 +223,17 @@ def atualizar_produto(produto_id):
         "produto": produto
     }), 200
 
+
 @app.route('/produtos/<int:produto_id>', methods=['DELETE'])
 def excluir_produto(produto_id):
-    produto = next((p for p in produtos if p["id"] == produto_id), None)
+    bloqueio = verificar_modo_demo()
+    if bloqueio:
+        return bloqueio
+
+    produto = next(
+        (p for p in produtos if p["id"] == produto_id),
+        None
+    )
 
     if produto is None:
         return jsonify({"erro": "Produto não encontrado"}), 404
@@ -194,7 +241,9 @@ def excluir_produto(produto_id):
     produtos.remove(produto)
     salvar_dados()
 
-    return jsonify({"mensagem": "Produto excluído com sucesso"})
+    return jsonify({
+        "mensagem": "Produto excluído com sucesso"
+    })
 
 
 @app.route('/movimentacoes', methods=['GET'])
@@ -204,7 +253,14 @@ def listar_movimentacoes():
 
 @app.route('/produtos/<int:produto_id>/saida', methods=['POST'])
 def registrar_saida(produto_id):
-    produto = next((p for p in produtos if p["id"] == produto_id), None)
+    bloqueio = verificar_modo_demo()
+    if bloqueio:
+        return bloqueio
+
+    produto = next(
+        (p for p in produtos if p["id"] == produto_id),
+        None
+    )
 
     if produto is None:
         return jsonify({"erro": "Produto não encontrado"}), 404
@@ -216,13 +272,18 @@ def registrar_saida(produto_id):
 
     quantidade = dados.get("quantidade")
 
-    if isinstance(quantidade, bool) or not isinstance(quantidade, int) or quantidade <= 0:
+    if (
+        isinstance(quantidade, bool) or
+        not isinstance(quantidade, int) or
+        quantidade <= 0
+    ):
         return jsonify({"erro": "Quantidade inválida"}), 400
 
     if produto["estoque"] < quantidade:
         return jsonify({"erro": "Estoque insuficiente"}), 400
 
     produto["estoque"] -= quantidade
+
     registrar_movimentacao(produto, "saida", quantidade)
     salvar_dados()
 
@@ -244,15 +305,22 @@ def calcular_produto():
     desconto = dados.get("desconto")
 
     if (
-        isinstance(quantidade, bool) or not isinstance(quantidade, int) or
-        isinstance(preco, bool) or not isinstance(preco, (int, float)) or
-        isinstance(desconto, bool) or not isinstance(desconto, (int, float))
+        isinstance(quantidade, bool) or
+        not isinstance(quantidade, int) or
+        isinstance(preco, bool) or
+        not isinstance(preco, (int, float)) or
+        isinstance(desconto, bool) or
+        not isinstance(desconto, (int, float))
     ):
         return jsonify({"erro": "Tipos de dados inválidos"}), 400
 
     if (
-        not math.isfinite(preco) or not math.isfinite(desconto) or
-        quantidade <= 0 or preco < 0 or desconto < 0 or desconto > 100
+        not math.isfinite(preco) or
+        not math.isfinite(desconto) or
+        quantidade <= 0 or
+        preco < 0 or
+        desconto < 0 or
+        desconto > 100
     ):
         return jsonify({"erro": "Valores inválidos"}), 400
 
